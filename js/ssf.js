@@ -16,10 +16,12 @@ function setSsf(d){
     if (s >= 0) bySw[s].push(i);
     if (cl !== 65535) { clubRows[cl]++; if (s >= 0) { const k = cl * 100000 + s; if (!pair.has(k)) { pair.add(k); clubSw[cl]++; } } } }
   const mdate = i => d.meets[c.meet[i]].date, swClub = new Uint16Array(nS).fill(65535);
-  for (let s = 0; s < nS; s++) { const rows = bySw[s]; rows.sort((a, b) => mdate(a) < mdate(b) ? -1 : mdate(a) > mdate(b) ? 1 : a - b); if (rows.length) swClub[s] = c.club[rows[rows.length - 1]]; }
+  const nat = d.clubs.findIndex(x => x.code === "KSA");   // swims for the national team are not a change of club
+  for (let s = 0; s < nS; s++) { const rows = bySw[s]; rows.sort((a, b) => mdate(a) < mdate(b) ? -1 : mdate(a) > mdate(b) ? 1 : a - b);
+    for (let k = rows.length - 1; k >= 0; k--) { const cl = c.club[rows[k]]; if (cl !== 65535 && (cl !== nat || swClub[s] === 65535)) { swClub[s] = cl; if (cl !== nat) break; } } }
   const dates = d.meets.map(m => m.date).filter(Boolean).sort();
   SSF = Object.assign({}, d, {bySw, clubRows, clubSw, meetRows, swClub, affIdx: new Map(Array.from(d.sw.aff, (a, i) => [a, i])), clubIdx: new Map(d.clubs.map((x, i) => [x.code, i])),
-    swKey: d.sw.ar.map((a, i) => normAr(a + " " + d.sw.en[i] + " " + d.sw.aff[i])), clubKey: d.clubs.map(x => normAr(x.code + " " + x.ar)),
+    swKey: d.sw.ar.map((a, i) => normAr(a + " " + d.sw.en[i] + " " + d.sw.aff[i])), natClub: nat, clubKey: d.clubs.map(x => normAr(x.code + " " + x.ar)),
     meetOrder: d.meets.map((m, i) => i).sort((a, b) => d.meets[a].date < d.meets[b].date ? 1 : -1), seasons: [...new Set(d.meets.map(m => m.season))].sort((a, b) => b - a), from: dates[0] || "", to: dates[dates.length - 1] || ""});
 }
 
@@ -56,9 +58,9 @@ async function clearSsf(){ try { await DB.del("ssf"); } catch (e) {} SSF = null;
 function searchIdx(keys, q, score, limit){ const k = normAr(q), parts = k ? k.split(" ") : [], out = [];
   for (let i = 0; i < keys.length; i++) if (parts.every(p => keys[i].includes(p))) out.push(i);
   out.sort((a, b) => score(b) - score(a)); return {total: out.length, list: out.slice(0, limit)}; }
-function table(cols, rows){ const t = el("table", {class: "tbl"}), tr = el("tr");
+function table(cols, rows, flagCol){ const t = el("table", {class: "tbl"}), tr = el("tr");
   cols.forEach(c => tr.append(el("th", {}, c))); t.append(el("thead", {}, tr)); const tb = el("tbody");
-  rows.forEach(r => { const x = el("tr"); r.forEach(v => x.append(el("td", {}, v instanceof Node ? v : (v == null ? "" : String(v))))); tb.append(x); }); t.append(tb);
+  rows.forEach(r => { const x = el("tr", flagCol != null && r[flagCol] ? {class: "moved"} : {}); r.forEach(v => x.append(el("td", {}, v instanceof Node ? v : (v == null ? "" : String(v))))); tb.append(x); }); t.append(tb);
   return el("div", {class: "tbl-wrap"}, t); }
 function renderFed(){
   const has = !!SSF; $("fed-empty").hidden = has; $("fed-stats").hidden = !has; $("fed-browse").hidden = !has; $("fed-merge-row").hidden = !has; $("fed-clear").hidden = !has;
