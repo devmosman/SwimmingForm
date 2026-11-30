@@ -85,8 +85,8 @@ function groupSel(g){ const clubs = new Set(), sws = new Set(); if (!SSF || !g) 
   g.clubs.forEach(code => { const i = SSF.clubIdx.get(code); if (i !== undefined) clubs.add(i); });
   g.swimmers.forEach(a => { const i = SSF.affIdx.get(+a); if (i !== undefined) sws.add(i); }); return {clubs, sws}; }
 /* Row indexes of a group (null group = everything), optionally one season. A row belongs to a group when the swim was for one of its clubs or by one of its listed swimmers. */
-function rowsOf(g, season){ const c = SSF.cols, out = [], sel = g ? groupSel(g) : null;
-  for (let i = 0; i < SSF.n; i++) { if (season && SSF.meets[c.meet[i]].season !== season) continue;
+function rowsOf(g, season, gender){ const c = SSF.cols, out = [], sel = g ? groupSel(g) : null;
+  for (let i = 0; i < SSF.n; i++) { if (season && SSF.meets[c.meet[i]].season !== season) continue; if (gender >= 0 && c.g[i] !== gender) continue;
     if (!sel || sel.clubs.has(c.club[i]) || (c.sw[i] >= 0 && sel.sws.has(c.sw[i]))) out.push(i); }
   return out; }
 function renderGroups(){
