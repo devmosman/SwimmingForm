@@ -30,7 +30,7 @@ function docSwimmer(si, evKey){
   return {title: `ملف السباح: ${swName(si)}`, file: `ملف_السباح_${SSF.sw.aff[si]}`,
     sub: [`${SSF.sw.en[si]} · رقم الانتساب ${SSF.sw.aff[si]} · الميلاد ${SSF.sw.dob[si]} · ${SSF.sw.nat[si]}`, `النادي الحالي: ${clubName(SSF.swClub[si])}` + (band ? ` · فئة ${year}: ${band}` : "")],
     warn: SSF.sw.dobs && SSF.sw.dobs[si].includes("|") ? `تنبيه: رقم الانتساب ${SSF.sw.aff[si]} يظهر في ملفات الاتحاد بأكثر من تاريخ ميلاد (${SSF.sw.dobs[si].split("|").join("، ")}). قد يكون تصحيحًا للتاريخ، وقد تكون النتائج لأكثر من سباح.` : "",
-    stats: [["بطولات", distinct(rows, "meet").size], ["سباحات", rows.length], ["ذهب", md[1]], ["فضة", md[2]], ["برونز", md[3]], ["أفضل FINA", Math.max(0, ...ok.map(i => c.fina[i]))]],
+    stats: [["رقم الانتساب", String(SSF.sw.aff[si])], ["بطولات", distinct(rows, "meet").size], ["سباحات", rows.length], ["ذهب", md[1]], ["فضة", md[2]], ["برونز", md[3]], ["أفضل FINA", Math.max(0, ...ok.map(i => c.fina[i]))]],
     chart, chartOptions: pbs.map(([k, b]) => [k, `${EVENT_AR(SSF.events[c.ev[b.i]])} (${COURSE_AR[c.course[b.i]]})`]),
     sections: [
       {title: "أفضل الأزمنة", cols: ["السباق", "المسبح", "أفضل زمن", "التاريخ", "البطولة", "FINA", "مشاركات"], w: [3, 1.2, 1.6, 1.8, 4, 1, 1.3],
@@ -53,10 +53,10 @@ function docGroup(g, season, gender){
     sections: [
       {title: "حسب الفئة العمرية والجنس", cols: ["الفئة", "الجنس", "سباحون", "سباحات", "ذهب", "فضة", "برونز"], w: [2.4, 1.4, 1.4, 1.4, 1, 1, 1],
         rows: [...cat.values()].sort((a, b) => CAT_ORDER(a.cat) - CAT_ORDER(b.cat) || a.g - b.g).map(a => [CAT_AR(a.cat), a.g ? "سيدات" : "رجال", a.sw.size, a.n, a.m[1], a.m[2], a.m[3]])},
-      {title: "أفضل السباحين بنقاط FINA", list: true, cols: ["#", "السباح", "الميلاد", "النادي", "FINA", "السباق", "الزمن", "التاريخ"], w: [.7, 3.6, 1.1, 2.6, 1, 2.4, 1.4, 1.7],
-        rows: agg.filter(a => a.best >= 0).sort((a, b) => c.fina[b.best] - c.fina[a.best]).map((a, k) => [k + 1, swName(a.s), SSF.sw.dob[a.s].slice(0, 4), clubName(a.club), c.fina[a.best], `${EVENT_AR(SSF.events[c.ev[a.best]])} (${COURSE_AR[c.course[a.best]]})`, fmtT(c.t[a.best]), dateOf(a.best)])},
-      {title: "جدول الميداليات", list: true, cols: ["#", "السباح", "الميلاد", "ذهب", "فضة", "برونز", "المجموع", "سباحات"], w: [.7, 3.8, 1.1, 1, 1, 1, 1.2, 1.2],
-        rows: agg.filter(a => a.g + a.sv + a.b).sort((a, b) => b.g - a.g || b.sv - a.sv || b.b - a.b).map((a, k) => [k + 1, swName(a.s), SSF.sw.dob[a.s].slice(0, 4), a.g, a.sv, a.b, a.g + a.sv + a.b, a.n])},
+      {title: "أفضل السباحين بنقاط FINA", list: true, cols: ["#", "السباح", "رقم الانتساب", "الميلاد", "النادي", "FINA", "السباق", "الزمن", "التاريخ"], w: [.7, 3.4, 1.4, 1.1, 2.5, 1, 2.4, 1.4, 1.7],
+        rows: agg.filter(a => a.best >= 0).sort((a, b) => c.fina[b.best] - c.fina[a.best]).map((a, k) => [k + 1, swName(a.s), SSF.sw.aff[a.s], SSF.sw.dob[a.s].slice(0, 4), clubName(a.club), c.fina[a.best], `${EVENT_AR(SSF.events[c.ev[a.best]])} (${COURSE_AR[c.course[a.best]]})`, fmtT(c.t[a.best]), dateOf(a.best)])},
+      {title: "جدول الميداليات", list: true, cols: ["#", "السباح", "رقم الانتساب", "الميلاد", "ذهب", "فضة", "برونز", "المجموع", "سباحات"], w: [.7, 3.6, 1.4, 1.1, 1, 1, 1, 1.2, 1.2],
+        rows: agg.filter(a => a.g + a.sv + a.b).sort((a, b) => b.g - a.g || b.sv - a.sv || b.b - a.b).map((a, k) => [k + 1, swName(a.s), SSF.sw.aff[a.s], SSF.sw.dob[a.s].slice(0, 4), a.g, a.sv, a.b, a.g + a.sv + a.b, a.n])},
       {title: "النشاط حسب الموسم", cols: ["الموسم", "سباحون", "سباحات", "بطولات", "ذهب", "فضة", "برونز"], w: [1.4, 1.4, 1.4, 1.4, 1, 1, 1],
         rows: [...bySeason.entries()].sort((a, b) => b[0] - a[0]).map(([y, r]) => { const m = medalsOf(r); return [y, distinct(r, "sw").size, r.length, distinct(r, "meet").size, m[1], m[2], m[3]]; })}]};
 }
@@ -71,8 +71,8 @@ function docMeet(g, mi, gender){
   rows.sort((a, b) => who(a).localeCompare(who(b), "ar") || c.ev[a] - c.ev[b] || c.round[a] - c.round[b]);
   return {title: `تقرير بطولة: ${m.name}`, file: `تقرير_بطولة_${m.id}`, sub: [`${m.date} · ${m.region} · ${m.level}`, `النطاق: ${scopeName(g)} · ${GENDER_AR(gender)}`],
     stats: [["سباحون", distinct(rows, "sw").size], ["سباحات", rows.length], ["ذهب", md[1]], ["فضة", md[2]], ["برونز", md[3]], ["أرقام شخصية", pb], ["أسرع من زمن التسجيل", faster]],
-    sections: [{title: "النتائج", list: true, cols: ["السباح", "السباق", "الدور", "الفئة", "الزمن", "زمن التسجيل", "الفرق", "المركز", "الميدالية", "FINA", "ملاحظة"], w: [3.2, 2.2, 1.3, 1.3, 1.4, 1.8, 1.1, 1, 1.3, 1, 2.6],
-      rows: rows.map(i => [who(i), EVENT_AR(SSF.events[c.ev[i]]), c.round[i] === 9 ? "نهائي" : "تصفيات", CAT_AR(SSF.cats[c.cat[i]], false), c.st[i] ? STATUS_AR[c.st[i]] : fmtT(c.t[i]), fmtT(c.e[i]),
+    sections: [{title: "النتائج", list: true, cols: ["السباح", "رقم الانتساب", "السباق", "الدور", "الفئة", "الزمن", "زمن التسجيل", "الفرق", "المركز", "الميدالية", "FINA", "ملاحظة"], w: [3.1, 1.4, 2.2, 1.3, 1.2, 1.4, 1.8, 1.1, 1, 1.3, 1, 2.5],
+      rows: rows.map(i => [who(i), c.sw[i] >= 0 ? SSF.sw.aff[c.sw[i]] : "", EVENT_AR(SSF.events[c.ev[i]]), c.round[i] === 9 ? "نهائي" : "تصفيات", CAT_AR(SSF.cats[c.cat[i]], false), c.st[i] ? STATUS_AR[c.st[i]] : fmtT(c.t[i]), fmtT(c.e[i]),
         c.st[i] === 0 && c.t[i] > 0 && c.e[i] > 0 ? ((c.t[i] - c.e[i]) / 100).toFixed(2) : "", c.rank[i] || "", MEDAL_AR[c.medal[i]], c.fina[i] || "", note.get(i) || ""])}]};
 }
 function docRank(g, st){
@@ -84,8 +84,8 @@ function docRank(g, st){
   return {title: `الترتيب: ${EVENT_AR(st.ev)} (${COURSE_AR[st.course]})`, file: `ترتيب_${st.ev.replace(/\s+/g, "_")}`,
     sub: [`${GENDER_AR(st.gender)} · ${st.cat ? CAT_AR(st.cat) : "كل الفئات"} · ${st.season || "كل المواسم"}`, `النطاق: ${scopeName(g)} · أفضل زمن لكل سباح`],
     stats: [["سباحون في الترتيب", list.length], ["أفضل زمن", top.length ? fmtT(c.t[top[0]]) : "—"]],
-    sections: [{title: "الترتيب", list: true, cols: ["#", "السباح", "الجنس", "الميلاد", "النادي", "الزمن", "FINA", "التاريخ", "البطولة"], w: [.7, 3.4, 1, 1.1, 2.5, 1.4, 1, 1.7, 3.2],
-      rows: top.map((i, k) => [k + 1, swName(c.sw[i]), c.g[i] ? "سيدات" : "رجال", SSF.sw.dob[c.sw[i]].slice(0, 4), clubName(c.club[i]), fmtT(c.t[i]), c.fina[i] || "", dateOf(i), SSF.meets[c.meet[i]].name])}]};
+    sections: [{title: "الترتيب", list: true, cols: ["#", "السباح", "رقم الانتساب", "الجنس", "الميلاد", "النادي", "الزمن", "FINA", "التاريخ", "البطولة"], w: [.7, 3.3, 1.4, 1, 1.1, 2.4, 1.4, 1, 1.7, 3],
+      rows: top.map((i, k) => [k + 1, swName(c.sw[i]), SSF.sw.aff[c.sw[i]], c.g[i] ? "سيدات" : "رجال", SSF.sw.dob[c.sw[i]].slice(0, 4), clubName(c.club[i]), fmtT(c.t[i]), c.fina[i] || "", dateOf(i), SSF.meets[c.meet[i]].name])}]};
 }
 function docCompare(a, sa, b, sb, gender){
   const c = SSF.cols, side = (g, season) => { const rows = rowsOf(g, season || 0, gender), md = medalsOf(rows), f = rows.filter(i => c.st[i] === 0 && c.fina[i] > 0).map(i => c.fina[i]), cats = new Map();

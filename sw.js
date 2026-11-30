@@ -1,4 +1,4 @@
-const CACHE = "swim-transfer-v5";
+const CACHE = "swim-transfer-v6";
 const SHELL = ["./", "index.html", "xlsx.mini.min.js", "js/store.js", "js/forms.js", "js/ssf-parse.js", "js/ssf-worker.js", "js/ssf.js", "js/reports.js", "js/app.js",
   "template.png", "players-template.xlsx", "manifest.webmanifest", "icon-192.png", "icon-512.png"];
 /* Only caches are managed here. Saved data (IndexedDB, localStorage) is never touched by an update. */
